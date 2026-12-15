@@ -7,9 +7,9 @@ local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 
 local CONFIG = {
-    USERNAME = "USERNAME",        -- ganti dengan username GitHub lu
-    REPO = "zothx-universal",     -- ganti dengan nama repo lu
-    BRANCH = "main",
+    USERNAME = "anonimm2211o-sys",        -- ganti dengan username GitHub lu
+    REPO = "ZothXploit",     -- ganti dengan nama repo lu
+    BRANCH = "refs/head/main",
 }
 
 local BASE_URL = `https://raw.githubusercontent.com/{CONFIG.USERNAME}/{CONFIG.REPO}/{CONFIG.BRANCH}`
