@@ -1287,6 +1287,6 @@ end
 -- Expose ke module
 local env = getgenv and getgenv() or _G
 env.ZothxTabs = tabFrames
-env.ZothxColors = 
+env.ZothxColors = COLORS
 
 playIntro()
