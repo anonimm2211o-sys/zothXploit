@@ -55,7 +55,7 @@ local function fetchAndRun(path: string, label: string): boolean
 end
 
 -- 1. Load GUI v2 dulu (expose env.ZothxUI)
-local uiOk = fetchAndRun("ZothxUI.lua", "ZothxUI")
+local uiOk = fetchAndRun("ZothxGui.lua", "ZothxGui")
 
 if not uiOk then
     notify("zothXploit", "GUI load failed. Aborting.")
@@ -65,7 +65,7 @@ end
 -- 2. Verifikasi env.ZothxUI udah ke-set
 local env = getgenv and getgenv() or _G
 if not env.ZothxUI then
-    notify("zothXploit", "ZothxUI env not exposed. Aborting.")
+    notify("zothXploit", "ZothxGui env not exposed. Aborting.")
     return
 end
 
