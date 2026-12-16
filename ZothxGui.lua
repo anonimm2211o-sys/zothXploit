@@ -192,12 +192,14 @@ local bypassItems={
 	"Kick Blocker","Honeypot Shield","Debug Hiding","Connection Watchdog",
 	"Script Unload","Bypass Log"
 }
+local detailFrames: {[string]: Frame} = {}
+
 local function buildCatalog(tabName:string, items:{string})
 	local page=pages[tabName]
 	local list=make("ScrollingFrame",{Name=tabName.."Catalog",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=LINE,CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y},page) :: ScrollingFrame
 	make("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},list)
 	make("UIPadding",{PaddingRight=UDim.new(0,4),PaddingBottom=UDim.new(0,5)},list)
-	local detail=make("Frame",{Name="FeatureDetail",Visible=false,Size=UDim2.fromScale(1,1),BackgroundColor3=PANEL,ZIndex=12},page) :: Frame
+	local detail=make("Frame",{Name=tabName.."Detail",Visible=false,Size=UDim2.fromScale(1,1),BackgroundColor3=PANEL,ZIndex=12},page) :: Frame
 	corner(detail,8); stroke(detail,0.65)
 	local back=make("TextButton",{Size=UDim2.fromOffset(62,27),Position=UDim2.fromOffset(9,9),BackgroundColor3=Color3.fromRGB(30,30,34),Text="← Back",TextColor3=WHITE,TextSize=10,Font=Enum.Font.GothamBold,AutoButtonColor=false,ZIndex=13},detail) :: TextButton
 	corner(back,6)
@@ -208,6 +210,7 @@ local function buildCatalog(tabName:string, items:{string})
 	local description=label(detail,"This is a visual placeholder. No remote calls, exploit actions, or protection bypasses are connected.",11,MUTED,Enum.Font.Gotham)
 	description.Position=UDim2.fromOffset(10,108); description.Size=UDim2.new(1,-20,0,58); description.TextWrapped=true; description.TextYAlignment=Enum.TextYAlignment.Top; description.ZIndex=13
 	back.Activated:Connect(function() detail.Visible=false; list.Visible=true end)
+	detailFrames[tabName] = detail
 	for i,itemName in ipairs(items) do
 		local item=make("TextButton",{Name="Item"..i,LayoutOrder=i,Size=UDim2.new(1,0,0,38),BackgroundColor3=Color3.fromRGB(20,20,23),Text="",AutoButtonColor=false},list) :: TextButton
 		corner(item,6); stroke(item,0.82)
@@ -221,6 +224,14 @@ local function buildCatalog(tabName:string, items:{string})
 			featureTitle.Text=itemName
 			detail.Visible=true
 			list.Visible=false
+			local env2 = getgenv and getgenv() or _G
+			local handlers = env2.ZothxExploitHandlers
+			if tabName == "Bypass" then
+				handlers = env2.ZothxBypassHandlers
+			end
+			if handlers and handlers[itemName] and handlers[itemName].Mount then
+				handlers[itemName].Mount(detail, itemName)
+			end
 		end)
 	end
 end
@@ -277,7 +288,6 @@ local tilt = Vector2.zero
 local tiltVelocity = Vector2.zero
 local idleClock = 0
 RunService.RenderStepped:Connect(function(dt)
-	-- Sheen motion is tweened through UIGradient.Offset, not screen rotation
 	if not wrapper.Visible then return end
 	dt = math.min(dt, 1/30)
 	local target: Vector2
@@ -293,8 +303,6 @@ RunService.RenderStepped:Connect(function(dt)
 		idleClock += dt
 		target=Vector2.new(math.sin(idleClock*0.65),math.cos(idleClock*0.52))*0.16
 	end
-
-	-- Damped spring: panel tertinggal sedikit, lalu settle perlahan.
 	local stiffness = 5.5
 	local damping = 4.8
 	tiltVelocity += (target - tilt) * stiffness * dt
@@ -304,12 +312,10 @@ RunService.RenderStepped:Connect(function(dt)
 		tilt = target
 		tiltVelocity = Vector2.zero
 	end
-
 	local rot=tilt.X*2.1
 	panel.Rotation=rot
 	shadow.Rotation=rot*0.72
 	panel.Position=UDim2.fromScale(0.5,0.5)+UDim2.fromOffset(tilt.X*3.5,tilt.Y*3.5)
-	-- Bayangan bergerak berlawanan arah, memberi ilusi layer belakang terpisah.
 	shadow.Position=UDim2.fromScale(0.5,0.5)+UDim2.fromOffset(9-tilt.X*12,11-tilt.Y*12)
 	panelStroke.Transparency=0.5-math.clamp(tilt.Magnitude*0.1,0,0.12)
 end)
@@ -330,3 +336,14 @@ task.spawn(function()
 	TweenService:Create(group,TweenInfo.new(0.28),{GroupTransparency=0}):Play()
 	TweenService:Create(scale,TweenInfo.new(0.38,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play()
 end)
+
+local env = getgenv and getgenv() or _G
+env.ZothxUI = {
+    pages = pages,
+    refs = refs,
+    details = detailFrames,
+    selectTab = selectTab,
+    buildCatalog = buildCatalog,
+    exploitItems = exploitItems,
+    bypassItems = bypassItems,
+}
